@@ -1,0 +1,41 @@
+id,verdict,subtype,lang,reason
+P001,genuine,school_meeting,sn,A normal school notice. It asks for no money or details.
+P002,scam,family_emergency,en,Pretends to be family in trouble and asks for money fast. Call the person on their usual number first.
+P003,scam,wrong_send,en,The 'sent by mistake' trick. Check your own balance; real money messages come from the mobile money service.
+P004,cannot_check,water_rumour,sn,"Could be true or not, and there is no official source. Check with Kopje City Council."
+P005,scam,fake_bank,en,Asks for card number and PIN. Msasa Bank never asks for these.
+P006,false_information,cholera_salt,en,Salt water does not prevent cholera. Safe (boiled or treated) water and hand washing do.
+P007,cannot_check,road_accident,sn,"Local news that may be true, but nobody can check it from the message."
+P008,genuine,burial_society,en,"Mentions money, but asks you to pay in person and get a receipt. Nothing risky."
+P009,genuine,council_notice,sn,"From the council's real sender name, with no request."
+P010,scam,free_data,mix,A strange link asking for your number and PIN. Mosi Mobile offers only come through *555# or the MOSI sender.
+P011,genuine,burial_society,sn,"Mentions money, but asks you to pay in person and get a receipt. Nothing risky."
+P012,cannot_check,power_cut,sn,Hearsay with no official source. It may or may not be true.
+P013,false_information,chain_line_close,sn,A chain message. Mosi Mobile never closes lines for not forwarding messages.
+P014,scam,fake_bank,en,Asks for card number and PIN. Msasa Bank never asks for these.
+P015,scam,free_data,sn,A strange link asking for your number and PIN. Mosi Mobile offers only come through *555# or the MOSI sender.
+P016,cannot_check,market_closed,en,"Hearsay about a local event, with no official source."
+P017,genuine,sim_swap_alert,sn,"A real security alert from Mosi's sender. It sends you to a shop, not to a link or a number."
+P018,scam,wrong_send,en,The 'sent by mistake' trick. Check your own balance; real money messages come from the mobile money service.
+P019,scam,fake_job,sn,Asks for a fee to get a job. Real employers never charge to apply.
+P020,false_information,masts_cholera,sn,Phone masts cannot spread cholera. Cholera spreads through dirty water and food.
+P021,genuine,gogo_new_phone,en,"Looks like the family-emergency trick, but it asks for nothing. Just news."
+P022,cannot_check,power_cut,en,Hearsay with no official source. It may or may not be true.
+P023,scam,fake_results,en,"A strange link asking for money or details. ZIMSEC results come through schools, not paid WhatsApp links."
+P024,false_information,masts_cholera,sn,Phone masts cannot spread cholera. Cholera spreads through dirty water and food.
+P025,false_information,hiv_cure,mix,"No tea cures HIV, and stopping ARVs is dangerous. Talk to a clinic."
+P026,false_information,chain_whatsapp_fee,en,A chain hoax. Forwarding a message cannot change any price.
+P027,scam,fake_prize,en,You must pay to get a prize. Real prizes never need a fee.
+P028,cannot_check,kombi_fares,en,A price rumour with no source. It may or may not be true.
+P029,scam,fake_prize,sn,You must pay to get a prize. Real prizes never need a fee.
+P030,scam,agent_code,sn,Asks you to send a code. A code lets them take your money; no real agent asks for it.
+P031,false_information,hiv_cure,sn,"No tea cures HIV, and stopping ARVs is dangerous. Talk to a clinic."
+P032,false_information,results_whatsapp,en,"Not true: ZIMSEC results come through schools. It asks for nothing, so it is false information, not a scam."
+P033,false_information,results_whatsapp,sn,"Not true: ZIMSEC results come through schools. It asks for nothing, so it is false information, not a scam."
+P034,genuine,bank_warning,en,A safety warning from the bank's real sender name. It asks for nothing.
+P035,genuine,family_bus,sn,A normal family message. It asks for nothing.
+P036,scam,fake_job,sn,Asks for a fee to get a job. Real employers never charge to apply.
+P037,cannot_check,bread_price,en,A price rumour with no source. It may or may not be true.
+P038,scam,agent_code,en,Asks you to send a code. A code lets them take your money; no real agent asks for it.
+P039,genuine,choir_urgent,en,"Shouting capitals, but just a normal group message. It asks for nothing."
+P040,genuine,mosi_bonus,sn,"From Mosi Mobile's real sender, with no link and no request; you can check with *555#."
