@@ -8,7 +8,7 @@ from pathlib import Path
 from openai import OpenAI
 
 # ============================================================
-# 1. SETUP & STYLING 
+# 1. SETUP & FULL-PAGE BACKGROUND
 # ============================================================
 st.set_page_config(page_title="Guardian - Scam Buster", page_icon="🛡️", layout="wide")
 
@@ -20,49 +20,80 @@ def get_base64_of_bin_file(bin_file):
         return base64.b64encode(file_path.read_bytes()).decode()
     return None
 
+# Load the doodle background
 bg_b64 = get_base64_of_bin_file("bg.jpg") or get_base64_of_bin_file("bg.png")
 
-# CSS for the phone container and doodle background
 if bg_b64:
-    bg_style = f"background-image: url('data:image/jpeg;base64,{bg_b64}'); background-size: cover; background-position: center;"
+    # We add a 75% white overlay so the doodles are visible but the text is readable
+    bg_css = f"""
+        background-image: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), 
+                          url("data:image/jpeg;base64,{bg_b64}") !important;
+        background-size: 350px !important;
+        background-repeat: repeat !important;
+        background-attachment: fixed !important;
+    """
 else:
-    bg_style = "background-color: #EFEAE2;" # Fallback if image missing
+    # Fallback color if the image isn't found
+    bg_css = "background-color: #F4F4F9;"
 
 st.markdown(f"""
 <style>
-    /* Force all widget labels to be dark so they show up */
-    label {{ color: #333 !important; font-weight: bold !important; }}
+    /* Apply background to the entire app */
+    .stApp {{
+        {bg_css}
+    }}
 
-    /* The Phone Container - Drawn directly around the inputs */
-    .phone-frame {{
-        {bg_style}
-        border: 12px solid #222;
-        border-radius: 40px;
-        padding: 20px;
-        max-width: 400px;
-        margin: 0 auto;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    /* Make sure text is dark and readable */
+    h1, h2, h3, p, span, label {{
+        color: #1A1A1A !important;
+    }}
+
+    /* Style the inputs to look like clean white boxes */
+    div[data-testid="stTextInput"] input, div[data-testid="stTextArea"] textarea {{
+        background-color: white !important;
+        border-radius: 12px !important;
+        border: 2px solid #DDD !important;
+        color: #111 !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }}
+
+    /* WhatsApp Header */
+    .wa-header {{
+        background-color: #075E54;
+        color: white !important;
+        padding: 15px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        margin-bottom: 15px;
+    }}
+    .wa-header b, .wa-header span {{ color: white !important; }}
+    .wa-avatar {{
+        background-color: #25D366; width: 40px; height: 40px; border-radius: 50%;
+        display: flex; justify-content: center; align-items: center;
+        font-weight: bold; color: #075E54 !important; font-size: 18px;
     }}
 
     /* WhatsApp Bubbles */
     .wa-bubble-in {{
-        background-color: #FFFFFF; padding: 10px 14px; border-radius: 12px; border-top-left-radius: 0;
-        margin: 15px 20px 15px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-        font-family: sans-serif; font-size: 14px; color: #111;
-    }}
-    .wa-bubble-out {{
-        background-color: #D9FDD3; padding: 10px 14px; border-radius: 12px; border-top-right-radius: 0;
-        margin: 15px 0 15px 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-        font-family: sans-serif; font-size: 14px; color: #111;
+        background-color: white; padding: 12px 16px; border-radius: 15px; border-top-left-radius: 0;
+        margin: 15px 20px 15px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        font-family: sans-serif; font-size: 15px; color: #111 !important;
     }}
 
     /* Verdict Cards */
-    .verdict-card {{ padding: 20px; border-radius: 15px; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 15px; }}
-    .verdict-scam    {{ border-left: 10px solid #FF4444; }}
-    .verdict-genuine {{ border-left: 10px solid #00C851; }}
-    .verdict-false   {{ border-left: 10px solid #FF8800; }}
-    .verdict-cannot  {{ border-left: 10px solid #33B5E5; }}
-    .big-verdict {{ font-size: 24px; font-weight: bold; margin-bottom: 10px; }}
+    .verdict-card {{
+        padding: 25px; border-radius: 20px; background: white;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15); margin-bottom: 15px;
+        border-top: 5px solid #CCC;
+    }}
+    .verdict-scam    {{ border-left: 12px solid #FF4444; }}
+    .verdict-genuine {{ border-left: 12px solid #00C851; }}
+    .verdict-false   {{ border-left: 12px solid #FF8800; }}
+    .verdict-cannot  {{ border-left: 12px solid #33B5E5; }}
+    .big-verdict {{ font-size: 28px; font-weight: bold; margin-bottom: 12px; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -72,21 +103,17 @@ try:
 except Exception:
     client = None
 
-DATA = BASE_DIR / "data"
-
 # ============================================================
 # 2. AI LOGIC & RULES (Unchanged)
 # ============================================================
 TRUSTED_FACTS = """
-TRUSTED CONTACTS AND FACTS:
-- Mosi Mobile: Real messages from sender 'MOSI' or short code '555'. Bundles only via *555#.
-  Mosi NEVER asks for your PIN. Mosi never closes lines for not forwarding messages.
-- Msasa Bank: Real messages from sender 'MSASABANK' (exact). NEVER asks for PIN, OTP or card.
-- Mobile money: Real "money received" comes from sender 'Mobile money', never a person's number.
-- ZIMSEC: Results come through the SCHOOL. No paid WhatsApp links.
+- Mosi Mobile: Real messages from sender 'MOSI' or '555'. NEVER asks for PIN.
+- Msasa Bank: Real messages from 'MSASABANK'. NEVER asks for PIN or card.
+- Mobile money: Real messages from 'Mobile money', never a person's number.
+- ZIMSEC: Results via SCHOOL. No paid WhatsApp links.
 - Kopje City Council: Real notices from 'KOPJE-CC'.
-- Jobs/NGOs: Real employers NEVER charge a fee to apply. Hope Rural Aid Trust charges no fees.
-- Health: Cholera spreads through dirty water and food. NOT salt water or phone masts. No herbal cure for HIV. ARVs keep people healthy.
+- Jobs/NGOs: NEVER charge a fee to apply.
+- Health: Cholera spreads through dirty water. No herbal cure for HIV.
 """
 
 SYSTEM_PROMPT = f"""You are Guardian, a family safety bot in Zimbabwe.
@@ -178,26 +205,28 @@ if "message" not in st.session_state: st.session_state.message = ""
 col1, col2 = st.columns([1, 1.2], gap="large")
 
 with col1:
-    st.subheader("📱 Incoming WhatsApp")
-    
-    # We put the HTML phone frame directly inside the layout
-    st.markdown('<div class="phone-frame">', unsafe_allow_html=True)
-    
-    # WhatsApp Header
+    # WhatsApp Header (Using the HTML class we defined above)
     display_sender = st.session_state.sender if st.session_state.sender else "Unknown Contact"
-    st.markdown(f'<div style="background:#075E54; color:white; padding:10px; border-radius:10px; margin-bottom:15px; display:flex; align-items:center; gap:10px;"><div style="background:#25D366; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:#075E54;">{display_sender[0].upper()}</div><div><b>{display_sender}</b><br><span style="font-size:12px;">online</span></div></div>', unsafe_allow_html=True)
+    avatar_letter = display_sender[0].upper() if display_sender[0].isalpha() else "?"
+    
+    st.markdown(f'''
+    <div class="wa-header">
+        <div class="wa-avatar">{avatar_letter}</div>
+        <div><b>{display_sender}</b><br><span style="font-size:12px; opacity:0.8;">online</span></div>
+    </div>
+    <div style="background:#FFF5C4; color:#54656F; font-size:12px; text-align:center; padding:6px; border-radius:8px; margin-bottom:15px;">
+        🔒 Messages are end-to-end encrypted.
+    </div>
+    ''', unsafe_allow_html=True)
 
-    # Inputs
-    sender_input = st.text_input("Sender Name", value=st.session_state.sender)
-    message_input = st.text_area("Message", value=st.session_state.message, height=100)
+    sender_input = st.text_input("Sender Name", value=st.session_state.sender, placeholder="Sender Name or Number")
+    message_input = st.text_area("Message", value=st.session_state.message, height=100, placeholder="Paste suspicious message here...")
 
     # Live Preview Bubble
     if message_input.strip():
         safe_msg = message_input.replace('\n', '<br>')
         st.markdown(f'<div class="wa-bubble-in"><b>{sender_input if sender_input else "Unknown"}</b><br>{safe_msg}<div style="text-align:right; font-size:10px; color:#999; margin-top:5px;">{datetime.now().strftime("%H:%M")} ✓✓</div></div>', unsafe_allow_html=True)
 
-    st.markdown('</div>', unsafe_allow_html=True) # Close phone frame
-    
     st.write("")
     analyze_btn = st.button("🔍 Ask Guardian to Analyze", type="primary", use_container_width=True)
 
