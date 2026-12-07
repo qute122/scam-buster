@@ -20,9 +20,9 @@ for img_name in ['bg.jpg', 'bg.png']:
     try:
         bg_img = get_base64_of_bin_file(img_name)
         bg_css = f"""
-            background-image: linear-gradient(rgba(239, 234, 226, 0.85), rgba(239, 234, 226, 0.85)), 
+            background-image: linear-gradient(rgba(239, 234, 226, 0.72), rgba(239, 234, 226, 0.72)), 
                               url('data:image/png;base64,{bg_img}');
-            background-size: 250px;
+            background-size: 320px;
             background-repeat: repeat;
         """
         break
@@ -40,7 +40,7 @@ st.markdown(f"""
         border-radius: 38px !important;
         border: 12px solid #222 !important;
         box-shadow: 0 20px 40px rgba(0,0,0,0.22) !important;
-        max-width: 420px;
+        max-width: 440px;
         margin: auto;
         padding: 0 !important;
         overflow: hidden;
@@ -61,6 +61,7 @@ st.markdown(f"""
         align-items: center;
         gap: 12px;
         font-family: 'Helvetica Neue', sans-serif;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }}
     .wa-avatar {{
         width: 38px;
@@ -73,14 +74,21 @@ st.markdown(f"""
         font-weight: bold;
         font-size: 16px;
         color: #075E54;
+        flex-shrink: 0;
     }}
     .wa-contact-info {{
         display: flex;
         flex-direction: column;
         line-height: 1.2;
     }}
-    .wa-contact-name {{ font-weight: 600; font-size: 16px; }}
-    .wa-contact-status {{ font-size: 12px; color: #D0E8E4; }}
+    .wa-contact-name {{
+        font-weight: 600;
+        font-size: 16px;
+    }}
+    .wa-contact-status {{
+        font-size: 12px;
+        color: #D0E8E4;
+    }}
 
     /* Hide Streamlit widget labels inside the phone */
     div[data-testid="stVerticalBlockBorderWrapper"] label {{
@@ -95,6 +103,7 @@ st.markdown(f"""
         font-family: 'Helvetica Neue', sans-serif;
         font-size: 14px !important;
         color: #111 !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }}
 
     /* Encryption Banner */
@@ -106,6 +115,7 @@ st.markdown(f"""
         padding: 6px 12px;
         border-radius: 8px;
         margin: 8px auto 14px auto;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.08);
         font-family: 'Helvetica Neue', sans-serif;
     }}
 
@@ -123,8 +133,18 @@ st.markdown(f"""
         position: relative;
         line-height: 1.4;
     }}
-    .wa-forwarded {{ font-size: 12px; font-style: italic; color: #667781; margin-bottom: 4px; }}
-    .wa-sender {{ font-size: 12.5px; color: #D97706; font-weight: bold; margin-bottom: 4px; }}
+    .wa-forwarded {{
+        font-size: 12px;
+        font-style: italic;
+        color: #667781;
+        margin-bottom: 4px;
+    }}
+    .wa-sender {{
+        font-size: 12.5px;
+        color: #D97706;
+        font-weight: bold;
+        margin-bottom: 4px;
+    }}
 
     /* Outgoing User Bubble (Right aligned green) */
     .wa-bubble-out {{
@@ -139,8 +159,18 @@ st.markdown(f"""
         color: #111B21;
         text-align: left;
     }}
-    .wa-meta {{ font-size: 11px; color: #667781; text-align: right; margin-top: 4px; }}
-    .wa-ticks {{ color: #53BDEB; font-weight: bold; }}
+
+    /* Timestamp + Double Ticks */
+    .wa-meta {{
+        font-size: 11px;
+        color: #667781;
+        text-align: right;
+        margin-top: 4px;
+    }}
+    .wa-ticks {{
+        color: #53BDEB;
+        font-weight: bold;
+    }}
 
     /* Verdict Card Styling */
     .verdict-card {{
@@ -210,7 +240,7 @@ Next Step: <one safe action>
 """
 
 # ============================================================
-# 3. RULE ENGINE
+# 3. FUNCTIONS (Rule Engine, AI Call, Analyse)
 # ============================================================
 def rule_engine(text, sender):
     t = text.lower()
@@ -228,7 +258,7 @@ def rule_engine(text, sender):
     if "mistake" in t and ("sent you" in t or "sent $" in t) and ("send it back" in t or "send back" in t or "ndokumbirawo" in t):
         return ("scam", "The 'sent by mistake' trick. Real money messages come from 'Mobile money', not a person.", "Check your own balance first. Do not send money back.")
 
-    if any(k in t for k in ["police station", "in trouble", "friend's phone", "friends phone", "phone broke", "using a friend"]) and ("send" in t and "$" in t or "send $" in t):
+    if any(k in t for k in ["police station", "in trouble", "friend's phone", "friends phone", "phone broke", "using a friend"]) and ("send" in t and "$" in t):
         return ("scam", "Pretends to be family in trouble and asks for money fast. Classic emergency scam.", "Call the person on their usual number before sending anything.")
     if ("don't tell" in t or "dont tell" in t or "usaudze" in t) and "$" in t:
         return ("scam", "Asks you to keep it secret and send money — a strong scam signal.", "Call the person directly to verify.")
@@ -270,9 +300,6 @@ def rule_engine(text, sender):
 
     return (None, None, None)
 
-# ============================================================
-# 4. AI CALL & ANALYSE
-# ============================================================
 def ask_ai(message, sender):
     resp = client.chat.completions.create(
         model="caimex/auto",
@@ -306,12 +333,14 @@ def analyse(message, sender):
     except Exception:
         return ("cannot_check", "AI unavailable and the message didn't match a local rule.", "Verify manually with a trusted source.", "fallback")
 
+
 # ============================================================
-# 5. UI LAYOUT
+# 4. UI LAYOUT
 # ============================================================
 st.title("🛡️ Guardian: Family Scam Buster")
 st.caption("Fast, offline-first WhatsApp message verification for families.")
 
+# --- SIDEBAR: QUICK TESTING BUTTONS ---
 with st.sidebar:
     st.header("⚡ Quick Demo Tests")
     st.write("Click a message to instantly test the bot:")
@@ -320,24 +349,29 @@ with st.sidebar:
         st.session_state.sender = "MOSI"
         st.session_state.message = "MOSI: Pane akumbira SIM swap yenhamba yako nhasi. Kana usiri iwe, enda kuchitoro cheMosi Mobile neID yako. Usapa munhu PIN yako."
         st.rerun()
+        
     if st.button("🚨 Scary BUT Genuine (Bank Warning)", use_container_width=True):
         st.session_state.sender = "MSASABANK"
         st.session_state.message = "MSASABANK: We will NEVER ask for your PIN or OTP. If anyone asks, do not share it. Call the number on the back of your card if unsure."
         st.rerun()
+
     if st.button("💀 Fake Bank PIN Theft", use_container_width=True):
         st.session_state.sender = "+263 705 522 404"
         st.session_state.message = "Msasa Bank: Your account will be BLOCKED today because of a system update. Reply with your card number and PIN, or call 0705 512 523 now to keep it open."
         st.rerun()
+
     if st.button("⚠️ Health Misinformation", use_container_width=True):
         st.session_state.sender = "Forwarded many times"
         st.session_state.message = "Doctors confirm: drinking warm salt water every morning protects you from cholera. Forward to all your groups!"
         st.rerun()
 
+# Initialize session state variables
 if "sender" not in st.session_state: st.session_state.sender = ""
 if "message" not in st.session_state: st.session_state.message = ""
 
 current_time = datetime.now().strftime("%H:%M")
 
+# --- MAIN UI ---
 col1, col2 = st.columns([1, 1.2], gap="large")
 
 with col1:
@@ -348,6 +382,7 @@ with col1:
         display_sender = st.session_state.sender if st.session_state.sender else "Unknown Contact"
         avatar_letter = display_sender[0].upper() if display_sender[0].isalpha() else "?"
 
+        # Top WhatsApp Green Header
         st.markdown(f"""
         <div class="wa-header">
             <div class="wa-avatar">{avatar_letter}</div>
@@ -365,7 +400,7 @@ with col1:
         sender_input = st.text_input("Sender Name", value=st.session_state.sender, placeholder="Sender Name or Number (e.g., MOSI)")
         message_input = st.text_area("Message", value=st.session_state.message, height=100, placeholder="Paste suspicious WhatsApp message here...")
 
-        # Live Preview of the Chat Bubbles
+        # Live Preview of the Chat Bubbles over your Doodle Background
         if message_input.strip():
             forwarded_html = '<div class="wa-forwarded">↪ Forwarded</div>' if "forward" in sender_input.lower() else ""
             st.markdown(f"""
@@ -375,10 +410,14 @@ with col1:
                 {message_input}
                 <div class="wa-meta">{current_time}</div>
             </div>
+            <div class="wa-bubble-out">
+                🛡️ Checking this with Guardian...
+                <div class="wa-meta">{current_time} <span class="wa-ticks">✓✓</span></div>
+            </div>
             """, unsafe_allow_html=True)
 
-        st.write("") 
-        analyze_btn = st.button("🔍 Ask Guardian to Analyze", type="primary", use_container_width=True)
+    st.write("") # Small spacer
+    analyze_btn = st.button("🔍 Ask Guardian to Analyze", type="primary", use_container_width=True)
 
 with col2:
     st.subheader("🛡️ Guardian's Verdict")
@@ -388,6 +427,7 @@ with col2:
             st.warning("Please paste a message first.")
         else:
             with st.spinner("Analyzing..."):
+                # CALL THE ACTUAL ANALYSE FUNCTION
                 verdict, reason, step, engine = analyse(message_input, sender_input)
 
                 v = verdict.lower()
@@ -404,6 +444,7 @@ with col2:
                     css_class = "verdict-cannot"
                     icon = "❓"
 
+                # Render the verdict card
                 st.markdown(f"""
                 <div class="verdict-card {css_class}">
                     <h2 style="margin-top:0; font-family: Arial, sans-serif;">{icon} {verdict.replace('_', ' ').upper()}</h2>
@@ -412,6 +453,7 @@ with col2:
                 </div>
                 """, unsafe_allow_html=True)
                 
+                # Show Your Work Toggle
                 with st.expander("🔍 Show your work (Debug Trace)"):
                     if engine == "rules":
                         st.success("Engine: **Local Rule Engine** (Offline, Instant)")
@@ -422,5 +464,3 @@ with col2:
                         st.write("- Rule engine had no match. AI classified using trusted facts.")
                     else:
                         st.warning("Engine: **Offline Fallback**")
-                        st.write("- AI unavailable and no local rule matched.")
-                        st.write("- Safest answer shown: `cannot_check`.")
